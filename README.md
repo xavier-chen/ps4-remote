@@ -2,11 +2,13 @@
 
 **An open-source Rust client for playing PS4 games on your Linux desktop over a local network.**
 
-[简体中文](README.zh-CN.md) · [Build from source](#build-from-source) · [Pair your PS4](docs/guide.md) · [Contribute](CONTRIBUTING.md) · [License](LICENSE)
+[**Download source · v0.1.0**](https://github.com/xavier-chen/ps4-remote/archive/refs/tags/v0.1.0.zip) · [Release notes](https://github.com/xavier-chen/ps4-remote/releases/tag/v0.1.0) · [简体中文](README.zh-CN.md)
+
+[Build from source](#build-from-source) · [Pair your PS4](docs/guide.md) · [Contribute](CONTRIBUTING.md) · [License](LICENSE)
 
 [![PS4 Remote for Linux. Watch the 45-second product tour.](media/cover.png)](https://xavier-chen.github.io/ps4-remote/)
 
-**[Watch the 45-second tour](https://xavier-chen.github.io/ps4-remote/)** · [Download MP4](https://github.com/xavier-chen/ps4-remote/releases/download/film-v1.0/PS4-Remote-Play.mp4) · [English captions](media/PS4-Remote-Play.en.srt) · [Cover](media/cover.png)
+**[Watch the 45-second tour](https://xavier-chen.github.io/ps4-remote/)** · [Download MP4](https://github.com/xavier-chen/ps4-remote/releases/download/v0.1.0/PS4-Remote-Play.mp4) · [English captions](media/PS4-Remote-Play.en.srt) · [Cover](media/cover.png)
 
 Your PS4 runs the game. The client displays the video, plays stereo audio and sends your input back to the console. You can keep playing on a laptop while someone else uses the TV.
 

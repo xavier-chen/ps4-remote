@@ -1,12 +1,14 @@
 # PS4 遥控游玩 · Linux
 
-[English](README.md) · [从源码构建](#构建) · [使用说明](#第一次连接) · [参与贡献](CONTRIBUTING.md) · [开源许可](LICENSE)
+[**下载源码 · v0.1.0**](https://github.com/xavier-chen/ps4-remote/archive/refs/tags/v0.1.0.zip) · [版本说明](https://github.com/xavier-chen/ps4-remote/releases/tag/v0.1.0) · [English](README.md)
+
+[从源码构建](#构建) · [使用说明](#第一次连接) · [参与贡献](CONTRIBUTING.md) · [开源许可](LICENSE)
 
 在同一局域网内，用 Linux 电脑玩 PS4 游戏。主机运行游戏，电脑接收画面和立体声，并把手柄或键盘操作传回主机。客户端用 Rust 和 Slint 构建，底层串流采用 libchiaki。
 
 [![观看 45 秒英文介绍](media/cover.png)](https://xavier-chen.github.io/ps4-remote/)
 
-[在线播放](https://xavier-chen.github.io/ps4-remote/) · [下载 MP4](https://github.com/xavier-chen/ps4-remote/releases/download/film-v1.0/PS4-Remote-Play.mp4) · [英文字幕](media/PS4-Remote-Play.en.srt) · [实际界面](docs/pairing.png)
+[在线播放](https://xavier-chen.github.io/ps4-remote/) · [下载 MP4](https://github.com/xavier-chen/ps4-remote/releases/download/v0.1.0/PS4-Remote-Play.mp4) · [英文字幕](media/PS4-Remote-Play.en.srt) · [实际界面](docs/pairing.png)
 
 > **开发预览版 0.1.0** 已通过 Linux 编译、自动化测试和本机音视频自检。尚未用实体 PS4 验证配对、唤醒和持续游玩。应用界面为简体中文，视频中的英文界面与驾驶动画用于演示。
 

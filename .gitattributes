@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.srt text eol=lf
+*.vtt text eol=lf
+*.h264 binary
+*.mp4 binary
+*.png binary
+/index.html linguist-documentation
