@@ -1,0 +1,155 @@
+component Label inherits Text {
+    font-size: 14px; color: #e6eef8; vertical-alignment: center; height: 22px;
+}
+component Hint inherits Label { color: #9aadc0; font-size: 13px; }
+component Action inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary;
+    in property <bool> link;
+    in property <bool> active: true;
+    callback clicked();
+    accessible-role: button; accessible-label: label;
+    accessible-action-default => { if root.active {root.clicked();} }
+    height: 40px; border-radius: 9px;
+    border-width: focus.has-focus ? 2px : root.link || root.primary ? 0px : 1px;
+    border-color: focus.has-focus ? #83f4dc : #34455a;
+    background: root.link ? transparent : root.primary ? (hit.pressed ? #3bc9b1 : hit.has-hover ? #87f3dd : #61e3c8)
+        : hit.has-hover ? #263c52 : #19293d;
+    opacity: root.active ? 1 : 0.5;
+    animate background {duration:100ms;}
+    Label {
+        text: root.label; font-size: root.link ? 13px : 14px;
+        font-weight: root.primary ? 700 : 550;
+        color: root.link ? (hit.has-hover ? #adf9e9 : #6ae4d0) : root.primary ? #092527 : #dae7f4;
+        horizontal-alignment: center; width:100%;
+    }
+    focus := FocusScope {
+        enabled: root.active;
+        key-pressed(e) => {
+            if e.text==Key.Return || e.text==Key.Space {root.clicked();return accept;}
+            return reject;
+        }
+    }
+    hit := TouchArea { enabled:root.active; mouse-cursor:pointer; clicked=>{root.clicked();} }
+}
+component Field inherits Rectangle {
+    in-out property <string> value <=> edit.text;
+    in property <string> hint;
+    in property <bool> secret;
+    in property <bool> active: true;
+    callback submit();
+    height:44px; border-radius:9px; border-width:1px;
+    background:#0e1928; border-color:edit.has-focus ? #5ce2c6 : #34455b;
+    forward-focus:edit;
+    if root.value=="": Label {x:14px; color:#7e92ab; text:root.hint;}
+    edit:=TextInput {
+        x:14px; width:parent.width - 28px; height:100%; color:#f5fafc;
+        input-type:root.secret ? password : text;
+        font-size:16px; single-line:true; vertical-alignment:center;
+        enabled:root.active;
+        selection-background-color:#4ba99f;selection-foreground-color:#ffffff;
+        accepted=>{root.submit();}
+    }
+}
+
+export component Lobby inherits Window {
+    title:"PS4 遥控游玩"; icon:@image-url("mark.svg");
+    width:746px; height:532px; background:#111c2c;
+    in-out property <string> ip;
+    in-out property <string> account;
+    in-out property <string> pin;
+    in-out property <int> quality:2;
+    in-out property <bool> software:false;
+    in-out property <bool> paired;
+    in-out property <bool> busy;
+    in-out property <string> message;
+    in-out property <bool> error;
+    in-out property <int> page:0;
+    in-out property <bool> replace:false;
+    callback command(string);
+    Rectangle {
+        x:0;y:0;width:274px;height:100%;
+        background:@linear-gradient(155deg, #172d43, #0b1b2c 65%, #0c1828);
+        Image {x:26px;y:29px;width:34px;height:34px;source:@image-url("mark.svg");}
+        Label {x:71px;y:32px;height:28px;font-size:19px;font-weight:700;text:"PS4 遥控游玩";}
+        Image {x:0px;y:80px;width:274px;height:220px;source:@image-url("console.svg");}
+        HorizontalLayout {x:0;y:300px;width:100%;height:26px;alignment:center;spacing:9px;
+            Rectangle {width:8px;height:8px;border-radius:4px;background:root.paired ? #62e6c8 : #f5bc71;}
+            Label {font-size:16px;font-weight:600;text:root.paired ? "已配对" : "等待配对";}
+        }
+        Hint {x:14px;y:332px;width:246px;horizontal-alignment:center;
+            text:root.paired ? root.ip : "请将电脑和 PS4 接入同一局域网";}
+        Rectangle {x:30px;y:397px;width:214px;height:1px;background:#293c51;}
+        Action {x:30px;y:418px;width:214px;label:"检测本机音视频";active:!root.busy;clicked=>{root.command("check");}}
+        Action {x:30px;y:466px;width:214px;link:true;label:root.page==1 ? "返回连接界面" : "手柄与键盘操作";
+            clicked=>{root.page=root.page==1 ? 0 : 1;}}
+    }
+    if root.page==0 && (!root.paired || root.replace): Rectangle {
+        x:38px + 274px;y:36px;width:396px;height:460px;
+        Label {x:0;y:0;font-size:25px;height:35px;font-weight:700;text:root.replace ? "重新配对" : "配对 PS4";}
+        if root.replace: Action {x:332px;y:0;width:64px;link:true;label:"取消";active:!root.busy;clicked=>{root.command("cancel");}}
+        Hint {x:0;y:47px;text:"在 PS4 的「设置 → 遥控操作连接设置」中启用遥控操作。";}
+        Label {x:0;y:94px;text:"主机 IP 地址";}
+        Field {x:0;y:123px;width:286px;value<=>root.ip;hint:"例如 192.168.1.20";active:!root.busy;}
+        Action {x:296px;y:123px;width:100px;height:44px;label:"搜索主机";active:!root.busy;clicked=>{root.command("search");}}
+        Label {x:0;y:188px;text:"PSN 账号 ID";}
+        Action {x:299px;y:181px;width:104px;height:34px;label:"如何获取 ID？";link:true;clicked=>{root.page=2;}}
+        Field {x:0;y:217px;width:396px;value<=>root.account;hint:"Base64 或十进制数字 ID";active:!root.busy;}
+        Label {x:0;y:282px;text:"配对码";}
+        Hint {x:126px;y:282px;width:270px;horizontal-alignment:right;text:"在主机上选择「添加设备」获取";}
+        Field {x:0;y:311px;width:396px;value<=>root.pin;hint:"电视上显示的 8 位数字";secret:true;active:!root.busy;
+            submit=>{if !root.busy {root.command("pair");}}}
+        Action {x:0;y:411px;width:396px;height:47px;primary:true;label:root.replace ? "配对并更新本机记录" : "配对主机";active:!root.busy;clicked=>{root.command("pair");}}
+    }
+    if root.page==0 && root.paired && !root.replace: Rectangle {
+        x:312px;y:36px;width:396px;height:460px;
+        Label {x:0;y:0;font-size:25px;height:35px;font-weight:700;text:"准备游玩";}
+        Hint {x:0;y:47px;text:"打开主机，或先从待机模式唤醒。";}
+        Action {x:0;y:88px;width:192px;label:"唤醒主机";active:!root.busy;clicked=>{root.command("wake");}}
+        Action {x:204px;y:88px;width:192px;label:"重新配对";active:!root.busy;clicked=>{root.command("replace");}}
+        Label {x:0;y:161px;text:"画质与帧率";}
+        for q[i] in ["540p  ·  30 fps","720p  ·  30 fps","720p  ·  60 fps","1080p  ·  60 fps  (Pro)"]: Action {
+            x:mod(i,2)*204px;y:193px + floor(i / 2)*51px;width:192px;
+            label:q;primary:root.quality==i;active:!root.busy;clicked=>{root.quality=i;}
+        }
+        Label {x:0;y:317px;height:40px;text:"视频解码";}
+        Action {x:135px;y:317px;width:125px;label:"优先硬解";primary:!root.software;active:!root.busy;clicked=>{root.software=false;}}
+        Action {x:271px;y:317px;width:125px;label:"软件解码";primary:root.software;active:!root.busy;clicked=>{root.software=true;}}
+        Action {x:0;y:411px;width:396px;height:47px;primary:true;label:"开始游玩";active:!root.busy;clicked=>{root.command("play");}}
+    }
+    if root.page==0: Hint {
+        x:312px;y:396px;width:396px;height:46px;wrap:word-wrap;
+        color:root.error ? #ffad9e : #9acbc8;text:root.message;
+    }
+    if root.page==1: Rectangle {
+        x:312px;y:36px;width:396px;height:460px;
+        Label {x:0;y:0;font-size:25px;height:35px;font-weight:700;text:"手柄与键盘";}
+        Hint {x:0;y:48px;width:396px;height:46px;wrap:word-wrap;text:"将手柄通过 USB 或蓝牙连接电脑。串流时也可使用以下按键。";}
+        for row[i] in [
+            {name:"左摇杆 / 右摇杆",keys:"W A S D   /   T F G H"},
+            {name:"方向键",keys:"↑  ↓  ←  →"},
+            {name:"叉 / 圆 / 方块 / 三角",keys:"J   K   U   I"},
+            {name:"L1 / R1    ·    L2 / R2",keys:"Q   E    ·    Z   X"},
+            {name:"L3 / R3",keys:"C   V"},
+            {name:"OPTIONS / SHARE",keys:"Enter   /   Backspace"},
+            {name:"触摸板按下 / PS 键",keys:"空格   /   Tab"},
+            {name:"切换全屏 / 断开",keys:"F11   /   Esc"}
+        ]: Rectangle {
+            x:0;y:106px + i*36px;width:396px;height:36px;
+            Hint {x:0;text:row.name;}
+            Label {x:170px;width:226px;horizontal-alignment:right;text:row.keys;}
+            Rectangle {x:0;y:35px;height:1px;width:396px;background:#243548;}
+        }
+        Action {x:0;y:411px;width:396px;height:47px;label:"返回";clicked=>{root.page=0;}}
+    }
+    if root.page==2: Rectangle {
+        x:312px;y:36px;width:396px;height:460px;
+        Label {x:0;y:0;font-size:25px;height:35px;font-weight:700;text:"获取 PSN 账号 ID";}
+        Label {x:0;y:61px;width:396px;height:59px;wrap:word-wrap;text:"这里需要主机当前用户的账号 ID。可以使用 chiaki-ng 提供的本地辅助脚本查询。";}
+        Hint {x:0;y:139px;width:396px;height:50px;wrap:word-wrap;text:"1.  打开下方工具，复制终端中的登录链接，在浏览器里登录 Sony 账号。";}
+        Hint {x:0;y:199px;width:396px;height:50px;wrap:word-wrap;text:"2.  将登录后的完整跳转网址粘贴回本机终端。网址含有临时授权信息，请勿分享。";}
+        Hint {x:0;y:259px;width:396px;height:50px;wrap:word-wrap;text:"3.  复制终端末尾的 AccountID，返回配对界面粘贴。无需在客户端输入密码。";}
+        Action {x:0;y:324px;width:396px;primary:true;label:"在终端打开查询工具";active:!root.busy;clicked=>{root.command("helper");}}
+        Action {x:0;y:411px;width:396px;height:47px;label:"返回配对";clicked=>{root.page=0;}}
+    }
+}
