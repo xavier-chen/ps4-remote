@@ -53,7 +53,7 @@ PS4 Remote for Linux</div>
 <a href="media/PS4-Remote-Play.mp4">Download the video</a>
 </video>
 <aside>
-<div class="label">00:45 &nbsp; / &nbsp; English &nbsp; / &nbsp; CC</div>
+<div class="label">00:45 &nbsp;·&nbsp; English &nbsp;·&nbsp; CC</div>
 <h1>Product tour</h1>
 <div id="chapters">
 <a class="chapter" href="#t=0" aria-current="true"><time>00:00</time>Overview</a>
@@ -67,7 +67,7 @@ PS4 Remote for Linux</div>
 </aside>
 </div>
 <footer>
-<p>PS4 Remote streams games to your Linux PC over your home network. This independent project tour uses English interface mockups and original driving animation.</p>
+<p>PS4 Remote streams games to your Linux PC over your home network. This tour uses English interface mockups and original driving animation.</p>
 <div class="row"><a href="media/PS4-Remote-Play.en.srt" download>Subtitles</a><a href="media/cover.png" download>Cover art</a></div>
 </footer>
 </main>
@@ -79,10 +79,12 @@ function update() {
   const active = chapters.filter(a => start(a) <= film.currentTime).pop();
   chapters.forEach(a => a === active ? a.setAttribute('aria-current','true') : a.removeAttribute('aria-current'));
 }
+let previewStart = null;
 function seek(play) {
   const chapter = chapters.find(a => a.hash === location.hash);
   if (!chapter) return;
-  film.currentTime = start(chapter) + (start(chapter) ? 0.34 : 0);
+  previewStart = !play && film.paused && start(chapter) ? start(chapter) : null;
+  film.currentTime = previewStart === null ? start(chapter) : previewStart + 0.4;
   update();
   if (play) film.play().catch(() => film.focus());
 }
@@ -92,6 +94,10 @@ chapters.forEach(a => a.addEventListener('click', event => {
   history.replaceState(null,'',a.hash);
   seek(true);
 }));
+film.addEventListener('play', () => {
+  if (previewStart !== null && Math.abs(film.currentTime - previewStart - 0.4) < 0.1) film.currentTime = previewStart;
+  previewStart = null;
+});
 film.addEventListener('timeupdate',update);
 if(film.readyState) seek(false);
 else film.addEventListener('loadedmetadata',() => seek(false),{once:true});
